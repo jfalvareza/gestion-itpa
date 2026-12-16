@@ -1,0 +1,1 @@
+Archivos de acceso cifrados del portal del profesorado. Los genera la aplicación de Secretaría. No editar.
