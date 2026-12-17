@@ -1397,6 +1397,14 @@ VIEWS_FN.docs = function() {
   const alY = [...new Set(DB.matriculas.filter((m) => m.anio === y).map((m) => m.alumno))].map(alumById).filter(Boolean).sort((a, b) => sortName(a).localeCompare(sortName(b), "es"));
   const alAll = [...DB.alumnos].sort((a, b) => sortName(a).localeCompare(sortName(b), "es"));
   if (!D.alumno || !alumById(D.alumno)) D.alumno = (alY[0] || alAll[0] || {}).id || null;
+  if (!D.asig || !asigById(D.asig) || !DB.matriculas.some((m) => m.anio === y && m.asig === D.asig)) {
+    const en = DB.asignaturas.find((x) => DB.matriculas.some((m) => m.anio === y && m.asig === x.id));
+    if (en || !asigById(D.asig)) {
+      D.asig = (en || DB.asignaturas[0]).id;
+      const a = asigById(D.asig);
+      if (CONV[D.conv].tipo === "ord" && !CONV[D.conv].sems.includes(a.sem)) D.conv = CONVS.find((x) => x.tipo === "ord" && x.sems.includes(a.sem)).id;
+    }
+  }
   if (!D.asig) D.asig = (DB.asignaturas.find((a) => DB.matriculas.some((m) => m.anio === y && m.asig === a.id)) || DB.asignaturas[0]).id;
   let opts = "";
   if (D.tipo === "boletin") opts = `<label class="f" style="min-width:260px">Alumno<select id="dAl" ${D.todos ? "disabled" : ""}>${alAll.map((a) => `<option value="${a.id}" ${a.id === D.alumno ? "selected" : ""}>${esc(sortName(a))}</option>`).join("")}</select></label>
@@ -1441,12 +1449,30 @@ VIEWS_FN.docs.after = function() {
   on("dTodos", (t) => D.todos = t.checked);
   on("dHist", (t) => D.hist = t.checked);
   on("dPend", (t) => D.pend = t.checked);
-  on("dAsig", (t) => D.asig = t.value);
+  on("dAsig", (t) => {
+    D.asig = t.value;
+    const a = asigById(D.asig);
+    if (a && CONV[D.conv].tipo === "ord" && !CONV[D.conv].sems.includes(a.sem)) D.conv = CONVS.find((x) => x.tipo === "ord" && x.sems.includes(a.sem)).id;
+  });
   on("dConv", (t) => D.conv = t.value);
   on("dTodasA", (t) => D.todasActas = t.checked);
   on("dSoloP", (t) => D.soloPres = t.checked);
   on("dFecha", (t) => D.fecha = t.value);
 };
+function actaVaciaMotivo(y, a, conv) {
+  const c = CONV[conv];
+  const ir = ' <span class="small">La matrícula se hace en <b>Alumnos y matrícula</b>; el curso académico se cambia abajo a la izquierda.</span>';
+  if (!DB.matriculas.some((m) => m.anio === y)) return `Todavía no hay ningún alumno matriculado en el curso ${esc(y)}, así que no hay actas que generar.<br>` + ir;
+  if (!a) return `Ninguna asignatura tiene alumnos convocados en la ${esc(c.nombre.toLowerCase())} de ${esc(y)}.` + (c.tipo === "ext" ? '<br><span class="small">En las extraordinarias solo entran quienes no superaron la convocatoria anterior.</span>' : "");
+  if (!DB.matriculas.some((m) => m.anio === y && m.asig === a.id)) return `Nadie está matriculado de <b>${esc(a.nombre)}</b> en ${esc(y)}.<br>` + ir;
+  if (DB.matriculas.filter((m) => m.anio === y && m.asig === a.id).every((m) => m.tipo === "CV")) return `Todos los alumnos de <b>${esc(a.nombre)}</b> la tienen convalidada: no figuran en el acta.`;
+  if (c.tipo === "ord" && !c.sems.includes(a.sem)) {
+    const ok = CONVS.find((x) => x.tipo === "ord" && x.sems.includes(a.sem));
+    return `<b>${esc(a.nombre)}</b> ${a.sem === "A" ? "es anual" : "es del " + esc(SEMN[a.sem])}: su acta ordinaria es la de la <b>${esc(ok.nombre.toLowerCase())}</b>. Cambia la convocatoria.`;
+  }
+  if (c.tipo === "ext") return `En la ${esc(c.nombre.toLowerCase())} solo entran los alumnos que suspendieron o no se presentaron en la convocatoria anterior, y en <b>${esc(a.nombre)}</b> no hay ninguno.`;
+  return `Los alumnos de <b>${esc(a.nombre)}</b> ya la tienen superada.`;
+}
 function buildDocs() {
   const D = UI.doc, y = UI.anio;
   if (D.tipo === "boletin") {
@@ -1456,9 +1482,9 @@ function buildDocs() {
   }
   if (D.tipo === "expediente") return D.alumno ? docExpediente(D.alumno) : '<div class="empty">No hay alumnos.</div>';
   if (D.tipo === "acta") {
-    const subs = D.todasActas ? DB.asignaturas.filter((a) => actaStudents(y, a.id, D.conv).length && DB.notas.some((n) => n.conv === D.conv && DB.matriculas.some((m) => m.id === n.mat && m.asig === a.id && m.anio === y))) : [asigById(D.asig)];
+    const subs = D.todasActas ? DB.asignaturas.filter((a) => actaStudents(y, a.id, D.conv).length) : [asigById(D.asig)].filter(Boolean);
     const out = subs.map((a) => docActa(y, a.id, D.conv, D.soloPres)).filter(Boolean).join("");
-    return out || '<div class="empty">No hay alumnos convocados en esta asignatura y convocatoria.</div>';
+    return out || `<div class="empty">${actaVaciaMotivo(y, D.todasActas ? null : asigById(D.asig), D.conv)}</div>`;
   }
 }
 function docHead(ref, refsub) {
