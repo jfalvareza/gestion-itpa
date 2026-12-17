@@ -2139,8 +2139,9 @@ function portalCardAfter() {
         const i = await ghRepoInfoCtx(ctxFrom(c.repoActas, c.rama, c.tokenProf));
         out.push(`Token del profesorado <span class="okline">accede al repositorio de actas ✓</span>${i.permissions && i.permissions.push === false ? ' <span class="koline">pero sin permiso de escritura</span>' : ""}`);
         try {
-          const w = await ghRepoInfoCtx(ctxFrom(c.repoPublico, "main", c.tokenProf));
-          if (w.permissions && w.permissions.push) out.push('<span class="koline">Cuidado: el token del profesorado puede modificar la web. Limítalo solo al repositorio de actas.</span>');
+          const wc = ctxFrom(c.repoPublico, "main", c.tokenProf);
+          const w = await ghReq(wc.token, "POST", `/repos/${encodeURIComponent(wc.owner)}/${encodeURIComponent(wc.repo)}/git/blobs`, { content: "comprobacion", encoding: "utf-8" });
+          if (w.status === 201) out.push('<span class="koline">Cuidado: el token del profesorado puede modificar la web. Limítalo solo al repositorio de actas.</span>');
           else out.push('<span class="okline">y no puede modificar la web ✓</span>');
         } catch (e) {
           out.push('<span class="okline">y no puede modificar la web ✓</span>');
