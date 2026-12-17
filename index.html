@@ -199,6 +199,11 @@ table.d tfoot td{font-weight:600;color:var(--navy);background:var(--tint2);borde
 .d-sign div{text-align:center;font-size:8.4pt}
 .d-sign .role{font-size:7.4pt;text-transform:uppercase;letter-spacing:.08em;color:var(--goldd);font-weight:600}
 .d-sign .space{height:58px;border-bottom:1px solid #94A7A3;margin:6px 10px 5px}
+.d-sign .stamp{height:58px;margin:6px 10px 5px;border:1.4px solid var(--navy3);border-radius:6px;display:flex;flex-direction:column;justify-content:center;gap:1px;color:var(--navy)}
+.d-sign .stamp .k{font-size:6.6pt;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--navy3)}
+.d-sign .stamp b{font-size:8pt}
+.d-sign .stamp span{font-size:7pt;color:var(--muted)}
+.d-archnote{font-size:7.6pt;color:var(--muted);margin:10px 0 0;font-style:italic}
 .d-sign .name{font-weight:600;color:var(--navy2)}
 .seal{width:72px;height:72px;border:1.5px dashed #BED0CC;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:6.5pt;color:#9DB0AC;text-transform:uppercase;letter-spacing:.08em}
 .d-place{margin-top:18px;font-size:9pt}
@@ -953,13 +958,14 @@ const ICONS = {
   inicio: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
   alumnos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.6 5.4"/>',
   notas: '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/>',
+  archivo: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/>',
   docs: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/>',
   prof: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/>',
   plan: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/>',
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
-const VIEWS = [["inicio", "Inicio"], ["alumnos", "Alumnos y matrícula"], ["notas", "Calificaciones y actas"], ["docs", "Documentos"], ["prof", "Profesorado"], ["plan", "Plan de estudios"], ["ajustes", "Ajustes y copias"]];
-const UI = { view: "inicio", anio: DB.config.cursoActual, alumno: null, q: "", nota: { asig: null, conv: "ORD-ENE", all: false }, doc: { tipo: "boletin", alumno: null, sem: "1", todos: false, hist: false, pend: true, asig: null, conv: "ORD-ENE", todasActas: false, soloPres: false, fecha: todayISO() }, profYear: null };
+const VIEWS = [["inicio", "Inicio"], ["alumnos", "Alumnos y matrícula"], ["notas", "Calificaciones y actas"], ["archivo", "Archivo de actas"], ["docs", "Documentos"], ["prof", "Profesorado"], ["plan", "Plan de estudios"], ["ajustes", "Ajustes y copias"]];
+const UI = { view: "inicio", anio: DB.config.cursoActual, alumno: null, q: "", nota: { asig: null, conv: "ORD-ENE", all: false }, doc: { tipo: "boletin", alumno: null, sem: "1", todos: false, hist: false, pend: true, asig: null, conv: "ORD-ENE", todasActas: false, soloPres: false, fecha: todayISO() }, profYear: null, arch: { g: (/* @__PURE__ */ new Date()).getMonth() >= 1 && (/* @__PURE__ */ new Date()).getMonth() <= 8 ? "s2" : "s1" } };
 function renderBrand() {
   const b = document.getElementById("brand");
   const c = DB.config;
@@ -1349,7 +1355,15 @@ VIEWS_FN.notas.after = function() {
     save();
   };
   $("#aLock").onchange = (e) => {
-    meta().cerrada = e.target.checked;
+    const m = meta();
+    m.cerrada = e.target.checked;
+    if (m.cerrada) {
+      const [yy, aa, cc] = [UI.anio, UI.nota.asig, UI.nota.conv];
+      m.archivo = snapFromDB(yy, aa, cc, { por: "secretaria", cerradaEn: Date.now() });
+    } else {
+      m.archivo = null;
+      m.papel = null;
+    }
     save();
     rerender();
   };
@@ -1620,8 +1634,9 @@ function docActaRender(d) {
     </tbody><tfoot><tr><td colspan="6">Cierra el acta con ${show.length} alumno(s)${d.soloPres ? " presentados" : ""}${mh.length ? ` · ${mh.length} matrícula(s) de honor` : ""}.</td></tr></tfoot></table>
     ${legend()}
     ${d.obs ? `<div class="d-diligencia"><b style="color:var(--navy)">Diligencias:</b> ${esc(d.obs)}</div>` : ""}
+    ${d.nota ? `<p class="d-archnote">${esc(d.nota)}</p>` : ""}
     <div class="d-close"><p class="d-place">${placeDate(d.fecha)}</p>
-    <div class="d-sign"><div><div class="role">El Profesor</div><div class="space"></div><div class="name">${esc(d.prof || "")}</div></div><div><div class="role">El Secretario</div><div class="space"></div><div class="name">${esc(DB.config.secretario)}</div></div><div><div class="role">V.º B.º El Director</div><div class="space"></div><div class="name">${esc(DB.config.director)}</div></div></div></div>
+    <div class="d-sign"><div><div class="role">El Profesor</div>${d.sello ? `<div class="stamp"><span class="k">Firmado electrónicamente</span><b>${esc(d.sello.firmante)}</b><span>${esc(dtES(d.sello.cuando))}</span></div>` : '<div class="space"></div>'}<div class="name">${esc(d.prof || "")}</div></div><div><div class="role">El Secretario</div><div class="space"></div><div class="name">${esc(DB.config.secretario)}</div></div><div><div class="role">V.º B.º El Director</div><div class="space"></div><div class="name">${esc(DB.config.director)}</div></div></div></div>
     ${docFoot("Acta " + (d.numero || "") + " · " + a.codigo + " · " + c.corto)}</div>`;
 }
 VIEWS_FN.prof = function() {
@@ -1901,11 +1916,12 @@ function applyProfNotas(p, data) {
       n.nota = v.estado === "NP" ? null : clampN(v.nota);
       n.mh = !!v.mh && n.nota >= 10;
     });
+    if (typeof act.obs === "string") meta.obs = act.obs;
     if (act.cerrada && (act.cerradaEn || 0) > (meta.reabierta || 0)) {
       meta.cerrada = true;
       meta.fecha = act.fecha || meta.fecha;
+      if (!meta.archivo || meta.archivo.cerradaEn !== act.cerradaEn) meta.archivo = snapFromDB(y, asig, conv, { por: "profesor", cerradaEn: act.cerradaEn });
     }
-    if (typeof act.obs === "string") meta.obs = act.obs;
     meta.portal = { cerradaEn: act.cerrada ? act.cerradaEn : 0, firmado: act.firmado || null, actualizado: act.actualizado };
     meta.portalImport = act.actualizado;
     changed++;
@@ -2003,6 +2019,8 @@ function reopenActa(k) {
   if (!confirm("¿Reabrir el acta para que el profesor pueda modificarla? Tendrá 7 días si el plazo ya ha vencido.")) return;
   meta.cerrada = false;
   meta.reabierta = Date.now();
+  meta.archivo = null;
+  meta.papel = null;
   const end = finDia(plazoDe(y, conv));
   if (Date.now() > end) meta.plazoExtra = addDays(todayISO(), 7);
   save();
@@ -2010,6 +2028,308 @@ function reopenActa(k) {
   rerender();
   toast("Acta reabierta para el profesor.");
 }
+function firmanteLimpio(s) {
+  return String(s || "").replace(/\s*[-–]\s*(NIF:?\s*)?[0-9XYZ]\d{7}[A-Z]\s*$/i, "").trim();
+}
+function dtES(ms) {
+  return ms ? new Date(ms).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+}
+function snapFromDB(y, asig, conv, extra) {
+  const meta = actaMeta(y, asig, conv, true);
+  const p = profOf(y, asig);
+  return Object.assign({
+    numero: meta.numero,
+    fecha: meta.fecha || todayISO(),
+    prof: p ? profName(p) : "",
+    obs: meta.obs || "",
+    creada: Date.now(),
+    filas: actaStudents(y, asig, conv).map((x) => {
+      const n = getNota(x.m.id, conv);
+      return { nombre: sortName(x.al), doc: x.al.doc || "", estado: n ? n.estado : "NP", nota: n && n.estado === "C" ? n.nota : null, mh: !!(n && n.mh) };
+    })
+  }, extra || {});
+}
+function ensureSnap(k) {
+  const m = DB.actas[k];
+  if (!m || !m.cerrada) return null;
+  if (!m.archivo) {
+    const [y, asig, conv] = k.split("|");
+    const po = m.portal || {};
+    m.archivo = snapFromDB(y, asig, conv, { por: po.cerradaEn ? "profesor" : "secretaria", cerradaEn: po.cerradaEn || 0 });
+  }
+  return m.archivo;
+}
+function actasCurso(y) {
+  const out = [];
+  DB.asignaturas.forEach((a) => {
+    if (!DB.matriculas.some((m) => m.anio === y && m.asig === a.id)) return;
+    CONVS.forEach((cv) => {
+      if (cv.tipo === "ord" && !cv.sems.includes(a.sem)) return;
+      if (cv.tipo === "ext") {
+        const prev = cv.id === "EXT-ENE" ? ["ORD-ENE"] : a.sem === "1" ? ["EXT-ENE"] : ["ORD-JUN"];
+        if (!prev.some((pc) => (DB.actas[actaKey(y, a.id, pc)] || {}).cerrada) && !(DB.actas[actaKey(y, a.id, cv.id)] || {}).cerrada && !DB.notas.some((n2) => n2.conv === cv.id && DB.matriculas.some((m) => m.id === n2.mat && m.asig === a.id && m.anio === y))) return;
+      }
+      const k = actaKey(y, a.id, cv.id);
+      const n = actaStudents(y, a.id, cv.id).length;
+      if (!n && !(DB.actas[k] || {}).cerrada) return;
+      actaMeta(y, a.id, cv.id, true);
+      out.push({ k, a, conv: cv.id, n });
+    });
+  });
+  return out.sort((x, z) => CONV[x.conv].ord - CONV[z.conv].ord || x.a.curso - z.a.curso || String(x.a.codigo).localeCompare(String(z.a.codigo), "es", { numeric: true }));
+}
+const ARCH_G = { s1: { t: "Claustro de enero", sub: "Actas del 1.er semestre · convocatorias de enero", convs: ["ORD-ENE", "EXT-ENE"] }, s2: { t: "Último claustro", sub: "Actas del 2.º semestre y anuales · convocatorias de junio", convs: ["ORD-JUN", "EXT-JUN"] }, all: { t: "Todo el curso", sub: "Todas las convocatorias", convs: ["ORD-ENE", "EXT-ENE", "ORD-JUN", "EXT-JUN"] } };
+function archEstado(k) {
+  const m = DB.actas[k] || {};
+  const f = m.portal && m.portal.firmado;
+  if (!m.cerrada) {
+    const [y, , conv] = k.split("|");
+    const end = Math.max(finDia(plazoDe(y, conv)), m.plazoExtra ? finDia(m.plazoExtra) : 0);
+    return { cerrada: false, firma: "", pill: end < Date.now() ? '<span class="pill ko">Sin cerrar · fuera de plazo</span>' : '<span class="pill">Sin cerrar</span>' };
+  }
+  if (f && f.firma) return { cerrada: true, firma: "digital", pill: '<span class="pill ok">Firmada digitalmente</span>' };
+  if (f) return { cerrada: true, firma: "escaneada", pill: '<span class="pill ok">Firmada a mano · escaneada</span>' };
+  if (m.papel) return { cerrada: true, firma: "papel", pill: '<span class="pill ok">Firmada a mano · original recibido</span>' };
+  return { cerrada: true, firma: "", pill: '<span class="pill warn">Cerrada · pendiente de firma</span>' };
+}
+function archDoc(k) {
+  const s = ensureSnap(k);
+  if (!s) return "";
+  const [y, asig, conv] = k.split("|");
+  const a = asigById(asig);
+  const m = DB.actas[k];
+  const f = m.portal && m.portal.firmado;
+  const quien = s.por === "profesor" ? "por el profesor en el portal del profesorado" : "en Secretaría";
+  return docActaRender({
+    anio: y,
+    conv,
+    asig: a,
+    prof: s.prof,
+    numero: s.numero,
+    fecha: s.fecha,
+    obs: s.obs,
+    rows: s.filas.map((r) => ({ nombre: r.nombre, doc: r.doc, n: { estado: r.estado, nota: r.nota, mh: r.mh } })),
+    sello: f && f.firma ? { firmante: firmanteLimpio(f.firmante) || s.prof, cuando: f.subido } : null,
+    nota: `Acta cerrada ${quien}${s.cerradaEn ? " el " + dtES(s.cerradaEn) : ""}.${f && f.firma ? " El original firmado electrónicamente se conserva en el archivo de Secretaría." : f ? " Se conserva en Secretaría la copia escaneada del original firmado a mano." : ""}`
+  });
+}
+function archRelacion(y, g, list) {
+  const G = ARCH_G[g];
+  return `<div class="sheet">${docHead("Relación de actas", "Curso " + y)}
+   <div class="d-title"><h1>Actas para el claustro</h1><span class="tag">${esc(G.t)}</span></div>
+   <div class="d-sub">Curso académico ${esc(y)} · ${esc(G.sub)}</div>
+   <table class="d"><thead><tr><th style="width:62px">Acta</th><th style="width:44px">Código</th><th>Asignatura</th><th style="width:78px">Convocatoria</th><th>Profesor</th><th class="c" style="width:44px">Alum.</th><th style="width:118px">Estado</th></tr></thead><tbody>
+   ${list.map((x) => {
+    const m = DB.actas[x.k] || {};
+    const e = archEstado(x.k);
+    const s = e.cerrada ? ensureSnap(x.k) : null;
+    const p = profOf(y, x.a.id);
+    const est = !e.cerrada ? "Sin cerrar" : e.firma === "digital" ? "Firma digital" : e.firma === "escaneada" ? "Firma manuscrita (escaneada)" : e.firma === "papel" ? "Firma manuscrita" : "Pendiente de firma";
+    return `<tr><td class="num">${esc(m.numero || "—")}</td><td>${esc(x.a.codigo)}</td><td><b style="font-weight:600">${esc(x.a.nombre)}</b></td><td style="font-size:8pt">${CONV[x.conv].corto}</td><td style="font-size:8pt">${esc(s ? s.prof : p ? profName(p) : "—")}</td><td class="c">${s ? s.filas.length : x.n}</td><td style="font-size:8pt">${est}${s && s.cerradaEn ? `<div class="muted" style="font-size:7pt">cerrada ${dtES(s.cerradaEn).slice(0, 10)}</div>` : ""}</td></tr>`;
+  }).join("")}
+   </tbody><tfoot><tr><td colspan="7">${list.filter((x) => (DB.actas[x.k] || {}).cerrada).length} de ${list.length} actas cerradas.</td></tr></tfoot></table>
+   <div class="d-close"><p class="d-place">${placeDate(todayISO())}</p>
+   <div class="d-sign two"><div><div class="role">El Secretario</div><div class="space"></div><div class="name">${esc(DB.config.secretario)}</div></div><div><div class="role">V.º B.º El Director</div><div class="space"></div><div class="name">${esc(DB.config.director)}</div></div></div></div>
+   ${docFoot("Relación de actas · " + G.t)}</div>`;
+}
+const CRCT = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(b) {
+  let c = 4294967295;
+  for (let i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ c >>> 8;
+  return (c ^ 4294967295) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const parts = [];
+  const cen = [];
+  let off = 0;
+  const d = /* @__PURE__ */ new Date();
+  const dosT = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1;
+  const dosD = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate();
+  files.forEach((f) => {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.bytes);
+    const sz = f.bytes.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 67324752, true);
+    h.setUint16(4, 20, true);
+    h.setUint16(6, 2048, true);
+    h.setUint16(8, 0, true);
+    h.setUint16(10, dosT, true);
+    h.setUint16(12, dosD, true);
+    h.setUint32(14, crc, true);
+    h.setUint32(18, sz, true);
+    h.setUint32(22, sz, true);
+    h.setUint16(26, name.length, true);
+    h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, f.bytes);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 33639248, true);
+    c.setUint16(4, 20, true);
+    c.setUint16(6, 20, true);
+    c.setUint16(8, 2048, true);
+    c.setUint16(10, 0, true);
+    c.setUint16(12, dosT, true);
+    c.setUint16(14, dosD, true);
+    c.setUint32(16, crc, true);
+    c.setUint32(20, sz, true);
+    c.setUint32(24, sz, true);
+    c.setUint16(28, name.length, true);
+    c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + sz;
+  });
+  const cs = cen.reduce((s, x) => s + x.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 101010256, true);
+  e.setUint16(8, files.length, true);
+  e.setUint16(10, files.length, true);
+  e.setUint32(12, cs, true);
+  e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob);
+  const l = document.createElement("a");
+  l.href = u;
+  l.download = name;
+  document.body.appendChild(l);
+  l.click();
+  l.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4e3);
+}
+function fileSafe(s) {
+  return String(s).replace(/[\\/:*?"<>|#&'%]+/g, "-").replace(/\s+/g, " ").trim();
+}
+async function signedBytes(k) {
+  const [y, asig] = k.split("|");
+  const p = profOf(y, asig);
+  const f = (DB.actas[k] || {}).portal && DB.actas[k].portal.firmado;
+  if (!p || !p.portal || !p.portal.kp || !f) throw new Error("No hay PDF firmado.");
+  const r = await ghGetText(actCtx(), f.archivo);
+  if (!r) throw new Error("No se encuentra el PDF en GitHub.");
+  return decBytesK(JSON.parse(r.text), p.portal.kp);
+}
+VIEWS_FN.archivo = function() {
+  const y = UI.anio;
+  const g = UI.arch.g;
+  const G = ARCH_G[g];
+  const pl = (PC().plazos || {})[y] || {};
+  const list = actasCurso(y).filter((x) => G.convs.includes(x.conv));
+  save();
+  const E = list.map((x) => archEstado(x.k));
+  const nC = E.filter((e) => e.cerrada).length, nD = E.filter((e) => e.firma === "digital").length, nM = E.filter((e) => e.firma === "papel" || e.firma === "escaneada").length, nP = E.filter((e) => e.cerrada && !e.firma).length;
+  const nPdf = list.filter((x) => {
+    const m = DB.actas[x.k] || {};
+    return m.cerrada && m.portal && m.portal.firmado;
+  }).length;
+  const plazo = g === "s1" ? pl.s1 : g === "s2" ? pl.s2 : "";
+  return `<div class="ph"><div><h1>Archivo de actas</h1><p>Actas cerradas por el profesorado (o en Secretaría) del curso ${esc(y)}, guardadas tal como se cerraron y listas para imprimir y llevar al claustro.</p></div>
+   <div class="row" style="flex-wrap:nowrap"><button class="btn" id="arRel">Imprimir relación</button><button class="btn pri" id="arAll" ${nC ? "" : "disabled"}>Imprimir todas las cerradas (${nC})</button></div></div>
+   <div class="card" style="margin-bottom:16px"><div class="row"><div class="seg" id="arSeg">${Object.entries(ARCH_G).map(([k, v]) => `<button data-g="${k}" class="${g === k ? "on" : ""}">${v.t}</button>`).join("")}</div>
+    <span class="small muted" style="margin-left:6px">${esc(G.sub)}${plazo ? ` · plazo del profesorado: <b>${fdate(plazo)}</b>` : ""}</span><span class="sp"></span>
+    ${nPdf ? `<button class="btn sm" id="arZip">Descargar los PDF firmados (${nPdf})</button>` : ""}</div></div>
+   <div class="grid4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px">
+    <div class="card stat"><div class="n">${nC}<span class="small muted" style="font-size:15px"> / ${list.length}</span></div><div class="l">Actas cerradas</div></div>
+    <div class="card stat"><div class="n">${nD}</div><div class="l">Firmadas digitalmente</div></div>
+    <div class="card stat"><div class="n">${nM}</div><div class="l">Firmadas a mano</div></div>
+    <div class="card stat"><div class="n">${nP}</div><div class="l">Cerradas, pendientes de firma</div></div></div>
+   <div class="card">${list.length ? `<table class="t"><thead><tr><th>Acta</th><th>Asignatura</th><th>Convocatoria</th><th>Profesor</th><th class="c">Alum.</th><th>Cerrada</th><th>Estado</th><th class="c" title="Original firmado a mano entregado en Secretaría">Papel</th><th></th></tr></thead><tbody>
+    ${list.map((x, i) => {
+    const m = DB.actas[x.k] || {};
+    const e = E[i];
+    const s = e.cerrada ? m.archivo : null;
+    const p = profOf(y, x.a.id);
+    const f = m.portal && m.portal.firmado;
+    return `<tr><td class="num">${esc(m.numero || "—")}</td><td><b>${esc(x.a.nombre)}</b><div class="small muted">${esc(x.a.codigo)} · ${CURSON[x.a.curso]} curso</div></td><td class="small">${CONV[x.conv].corto}</td>
+       <td class="small">${esc(s ? s.prof : p ? profName(p) : "—")}</td><td class="c">${s ? s.filas.length : x.n}</td>
+       <td class="small">${e.cerrada ? (s && s.cerradaEn ? dtES(s.cerradaEn) : "—") + `<div class="muted">${s && s.por === "profesor" ? "por el profesor" : "en Secretaría"}</div>` : '<span class="muted">—</span>'}</td>
+       <td>${e.pill}${f && f.firmante && f.firma ? `<div class="small muted" style="margin-top:2px">${esc(firmanteLimpio(f.firmante))}</div>` : ""}</td>
+       <td class="c">${e.cerrada && e.firma !== "digital" ? `<input type="checkbox" data-papel="${esc(x.k)}" ${m.papel ? "checked" : ""} title="Original firmado a mano recibido">` : ""}</td>
+       <td class="r" style="white-space:nowrap">${e.cerrada ? `<button class="btn sm" data-arver="${esc(x.k)}">Ver</button>` : ""}${f && e.cerrada ? ` <button class="btn sm ghost" data-dlsig="${esc(x.k)}" title="Descargar el PDF subido por el profesor">PDF</button>` : ""}</td></tr>`;
+  }).join("")}
+    </tbody></table>` : `<div class="empty">No hay actas de ${esc(G.sub.toLowerCase())} en ${esc(y)}.</div>`}
+    <p class="small muted" style="margin:12px 0 0">Cuando un profesor cierra un acta en el portal, se recoge aquí automáticamente al abrir esta aplicación y queda guardada tal como la cerró, aunque después cambien los datos de los alumnos. Todas se imprimen igual: las firmadas digitalmente llevan un sello con el nombre del firmante y las demás, el espacio para la firma manuscrita. Marca «Papel» cuando recibas el original firmado a mano.</p></div>`;
+};
+VIEWS_FN.archivo.after = function() {
+  const y = UI.anio;
+  document.querySelectorAll("#arSeg [data-g]").forEach((b) => b.onclick = () => {
+    UI.arch.g = b.dataset.g;
+    rerender();
+  });
+  document.querySelectorAll("[data-papel]").forEach((c) => c.onchange = () => {
+    const m = DB.actas[c.dataset.papel];
+    if (!m) return;
+    m.papel = c.checked ? { fecha: todayISO() } : null;
+    save();
+    rerender();
+  });
+  document.querySelectorAll("[data-arver]").forEach((b) => b.onclick = () => {
+    const m = showModal(archDoc(b.dataset.arver), `<button class="btn pri" data-print>Imprimir / Guardar PDF</button>`);
+    m.querySelector("[data-print]").onclick = printModal;
+  });
+  document.querySelectorAll("[data-dlsig]").forEach((b) => b.onclick = () => downloadSigned(b.dataset.dlsig));
+  const G = ARCH_G[UI.arch.g];
+  const list = () => actasCurso(y).filter((x) => G.convs.includes(x.conv));
+  $("#arRel").onclick = () => {
+    const m = showModal(archRelacion(y, UI.arch.g, list()), `<button class="btn pri" data-print>Imprimir relación</button>`);
+    m.querySelector("[data-print]").onclick = printModal;
+    save();
+  };
+  $("#arAll").onclick = () => {
+    const l = list();
+    const cl = l.filter((x) => (DB.actas[x.k] || {}).cerrada);
+    if (!cl.length) {
+      toast("No hay actas cerradas.");
+      return;
+    }
+    const m = showModal(archRelacion(y, UI.arch.g, l) + cl.map((x) => archDoc(x.k)).join(""), `<button class="btn pri" data-print>Imprimir ${cl.length + 1} documento(s)</button><span class="small muted">Relación + ${cl.length} acta(s)</span>`);
+    m.querySelector("[data-print]").onclick = printModal;
+    save();
+  };
+  const z = $("#arZip");
+  if (z) z.onclick = async () => {
+    if (!portalReady()) {
+      toast("Para descargar los PDF hace falta el portal configurado y la sincronización activa.");
+      return;
+    }
+    const l = list().filter((x) => {
+      const m = DB.actas[x.k] || {};
+      return m.cerrada && m.portal && m.portal.firmado;
+    });
+    z.disabled = true;
+    const files = [];
+    let err = 0;
+    for (let i = 0; i < l.length; i++) {
+      const x = l[i];
+      z.textContent = `Descargando ${i + 1}/${l.length}…`;
+      try {
+        const b = await signedBytes(x.k);
+        const m = DB.actas[x.k];
+        files.push({ name: fileSafe(`Acta ${m.numero} ${x.a.codigo} ${x.a.nombre} (${CONV[x.conv].corto})`).slice(0, 150) + ".pdf", bytes: b });
+      } catch (e) {
+        err++;
+        console.warn(e);
+      }
+    }
+    z.disabled = false;
+    z.textContent = `Descargar los PDF firmados (${l.length})`;
+    if (!files.length) {
+      toast("No se ha podido descargar ningún PDF.");
+      return;
+    }
+    saveBlob(makeZip(files), fileSafe(`Actas firmadas ${y} ${G.t}`) + ".zip");
+    toast(`${files.length} PDF descargados${err ? ` (${err} con error)` : ""}.`);
+  };
+};
 function credentialSheet(p) {
   const pa = p.portal;
   const pl = (PC().plazos || {})[DB.config.cursoActual] || {};
@@ -2765,7 +3085,7 @@ function pAfter() {
       return;
     }
     rer();
-    toast("Acta cerrada. Imprímela o guárdala en PDF para firmarla.");
+    toast("Acta cerrada y enviada a Secretaría. Imprímela o guárdala en PDF para firmarla.");
     openPrint(a);
   };
   $("#pPrint").onclick = () => openPrint(a);
