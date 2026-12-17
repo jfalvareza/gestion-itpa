@@ -29,6 +29,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand img{width:38px;height:auto}
 .brand .tile{width:40px;height:40px;border-radius:9px;background:#fff;display:grid;place-items:center;flex:none;padding:4px;box-shadow:inset 0 -3px 0 var(--red)}
 .brand .tile img{max-width:100%;max-height:100%;width:auto}
+.pblock{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px;background:var(--tint)}
+.pblock .t{background:#fff}
 .logobox{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:12px}
 .logobox .pv{width:96px;height:72px;display:grid;place-items:center;background:#F5F9F8;border-radius:8px;overflow:hidden}
 .logobox .pv img{max-width:90px;max-height:66px}
@@ -1680,13 +1682,14 @@ VIEWS_FN.prof = function() {
   ${portalCard()}
   <div class="grid2" style="grid-template-columns:${pon ? "1fr" : "1fr 1.25fr"}">
    <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Claustro</h2><span class="sp"></span><button class="btn sm pri" id="pAdd">+ Profesor</button></div>
-    <table class="t"><thead><tr><th style="width:90px">Tratam.</th><th>Nombre</th><th>Correo</th><th class="c">Activo</th><th class="r">ECTS ${esc(y)}</th>${pon ? "<th>Portal</th>" : ""}<th></th></tr></thead><tbody>
+    <table class="t"><thead><tr><th style="width:90px">Tratam.</th><th>Nombre</th><th>Correo</th><th class="c">Activo</th><th class="r">ECTS ${esc(y)}</th><th></th></tr></thead><tbody>
     ${DB.profesores.map((p) => `<tr><td><input type="text" data-p="${p.id}" data-k="trat" value="${esc(p.trat)}" style="width:80px"></td><td><input type="text" data-p="${p.id}" data-k="nombre" value="${esc(p.nombre)}" style="width:100%"></td>
-      <td><input type="email" data-p="${p.id}" data-k="email" value="${esc(p.email)}" style="width:100%"></td><td class="c"><input type="checkbox" data-pa="${p.id}" ${p.activo !== false ? "checked" : ""}></td><td class="r">${load[p.id] || ""}</td>${portalCell(p)}
+      <td><input type="email" data-p="${p.id}" data-k="email" value="${esc(p.email)}" style="width:100%"></td><td class="c"><input type="checkbox" data-pa="${p.id}" ${p.activo !== false ? "checked" : ""}></td><td class="r">${load[p.id] || ""}</td>
       <td><button class="btn sm ghost danger" data-pdel="${p.id}" title="Eliminar">✕</button></td></tr>`).join("")}
     </tbody></table></div>
    <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Asignación ${esc(y)}</h2><span class="sp"></span><button class="btn sm" id="pCopy">Copiar de ${esc(prevYear(y))}</button></div>
     <p class="small muted" style="margin:0 0 10px">El profesor asignado aparece en los boletines y firma las actas de la asignatura en este curso académico. Usa el selector de curso de la barra lateral para cambiar de año.</p>
+    ${pon ? portalAsigBlock(y) : ""}
     ${[1, 2, 3, 4, 5].map((c) => `<h3>${CURSON[c]} curso</h3><table class="t"><tbody>${DB.asignaturas.filter((a) => a.curso === c).map((a) => {
     const n = DB.matriculas.filter((m) => m.anio === y && m.asig === a.id).length;
     return `<tr><td style="width:46%">${esc(a.nombre)} <span class="small muted">${a.codigo}${n ? ` · ${n} alum.` : ""}</span></td><td>${sel(a.id)}</td></tr>`;
@@ -2564,6 +2567,21 @@ function portalCardAfter() {
     await revokeAccess(p);
     rerender();
   });
+}
+function portalAsigBlock(y) {
+  const asg = DB.asignaciones[y] || {};
+  const by = {};
+  Object.entries(asg).forEach(([a, pid]) => {
+    const as = asigById(a);
+    if (as && profById(pid)) (by[pid] = by[pid] || []).push(as);
+  });
+  const ps = Object.keys(by).map(profById).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  const cur = DB.config.cursoActual;
+  return `<div class="pblock"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">Acceso al portal · ${esc(y)}</h3><span class="sp"></span><span class="small muted">${ps.filter((p) => p.portal && p.portal.activo).length} de ${ps.length} con acceso</span></div>
+   ${y !== cur ? `<div class="hint" style="margin-bottom:8px">El portal muestra a los profesores el curso actual (${esc(cur)}). Las asignaciones de ${esc(y)} les aparecerán cuando cambies el curso actual en Ajustes.</div>` : ""}
+   ${ps.length ? `<table class="t"><thead><tr><th>Profesor</th><th>Asignaturas en ${esc(y)}</th><th>Portal</th></tr></thead><tbody>
+   ${ps.map((p) => `<tr><td><b>${esc(p.nombre)}</b>${p.activo === false ? ' <span class="pill">no activo</span>' : ""}</td><td class="small">${by[p.id].sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), "es", { numeric: true })).map((a) => `<span title="${esc(a.nombre)}">${esc(a.codigo)}</span>`).join(" · ")}</td>${portalCell(p)}</tr>`).join("")}
+   </tbody></table>` : '<p class="small muted" style="margin:0">Asigna profesores a las asignaturas para poder darles acceso.</p>'}</div>`;
 }
 function portalCell(p) {
   if (!PC().activo) return "";
