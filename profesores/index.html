@@ -189,6 +189,13 @@ table.d tfoot td{font-weight:600;color:var(--navy);background:var(--tint2);borde
 .g.SB,.g.MH{background:#E2EDE6;color:#24684A}.g.MH{background:var(--goldl);color:var(--goldd)}
 .g.NT{background:#DFEEEB;color:var(--navy)}.g.AP{background:#ECF3F1;color:#384A47}.g.SS{background:#F7E3E3;color:#A33}.g.NP{background:#F1F1F1;color:#777}.g.CV{background:#EFE9F6;color:#5B3F86}.g.PD{background:#FFF;border:1px dashed #C3D4D0;color:#85948F}
 .d-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+table.d.compact td{padding:3.2px 7px;font-size:8.4pt}
+.d-sum.compact{margin:10px 0 6px}.d-sum.compact>div{padding:5px 9px}.d-sum.compact b{font-size:12.5pt}
+table.d tr.grp td{background:var(--tint);color:var(--navy);font-size:8.4pt;padding-top:6px;padding-bottom:6px}
+table.d.manual td{padding:9px 7px;height:30px}
+table.d.manual .ck{display:inline-block;width:10px;height:10px;border:1.2px solid #55615E;border-radius:2px;vertical-align:-1px}
+table.d.manual .box{display:inline-block;width:34px;height:20px;border:1.2px solid #55615E;border-radius:3px;vertical-align:middle}
+.d-sum.manual b{min-height:20px}
 .d-sum>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .d-sum b{display:block;font-size:15pt;font-weight:300;color:var(--navy);line-height:1.1}
 .d-sum span{font-size:7.2pt;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
@@ -960,14 +967,15 @@ const ICONS = {
   inicio: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
   alumnos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.6 5.4"/>',
   notas: '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5M8 8h4"/>',
+  pago: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.6A4 4 0 1 0 15.5 15.4"/><path d="M7.5 11h6M7.5 13.2h6"/>',
   archivo: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9"/><path d="M10 13h4"/>',
   docs: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/>',
   prof: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/>',
   plan: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/>',
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
-const VIEWS = [["inicio", "Inicio"], ["alumnos", "Alumnos y matrícula"], ["notas", "Calificaciones y actas"], ["archivo", "Archivo de actas"], ["docs", "Documentos"], ["prof", "Profesorado"], ["plan", "Plan de estudios"], ["ajustes", "Ajustes y copias"]];
-const UI = { view: "inicio", anio: DB.config.cursoActual, alumno: null, q: "", nota: { asig: null, conv: "ORD-ENE", all: false }, doc: { tipo: "boletin", alumno: null, sem: "1", todos: false, hist: false, pend: true, asig: null, conv: "ORD-ENE", todasActas: false, soloPres: false, fecha: todayISO() }, profYear: null, arch: { g: (/* @__PURE__ */ new Date()).getMonth() >= 1 && (/* @__PURE__ */ new Date()).getMonth() <= 8 ? "s2" : "s1" } };
+const VIEWS = [["inicio", "Inicio"], ["alumnos", "Alumnos y matrícula"], ["notas", "Calificaciones y actas"], ["archivo", "Archivo de actas"], ["pago", "Gestión Pago Facultad"], ["docs", "Documentos"], ["prof", "Profesorado"], ["plan", "Plan de estudios"], ["ajustes", "Ajustes y copias"]];
+const UI = { view: "inicio", anio: DB.config.cursoActual, alumno: null, q: "", nota: { asig: null, conv: "ORD-ENE", all: false }, doc: { tipo: "boletin", alumno: null, sem: "1", todos: false, hist: false, pend: true, asig: null, conv: "ORD-ENE", todasActas: false, soloPres: false, fecha: todayISO() }, profYear: null, pagoFecha: todayISO(), arch: { g: (/* @__PURE__ */ new Date()).getMonth() >= 1 && (/* @__PURE__ */ new Date()).getMonth() <= 8 ? "s2" : "s1" } };
 function renderBrand() {
   const b = document.getElementById("brand");
   const c = DB.config;
@@ -1418,7 +1426,8 @@ VIEWS_FN.docs = function() {
   if (D.tipo === "acta") opts = `<label class="f" style="min-width:300px;flex:1">Asignatura<select id="dAsig" ${D.todasActas ? "disabled" : ""}>${subjectOptions(D.asig, y, true)}</select></label>
       <label class="f">Convocatoria<select id="dConv">${CONVS.map((c) => `<option value="${c.id}" ${c.id === D.conv ? "selected" : ""}>${c.nombre}</option>`).join("")}</select></label>
       <label class="row small" style="gap:6px;margin-top:16px"><input type="checkbox" id="dTodasA" ${D.todasActas ? "checked" : ""}> Todas las actas de la convocatoria</label>
-      <label class="row small" style="gap:6px;margin-top:16px"><input type="checkbox" id="dSoloP" ${D.soloPres ? "checked" : ""}> Solo presentados</label>`;
+      <label class="row small" style="gap:6px;margin-top:16px"><input type="checkbox" id="dSoloP" ${D.soloPres ? "checked" : ""} ${D.manual ? "disabled" : ""}> Solo presentados</label>
+      <label class="row small" style="gap:6px;margin-top:16px" title="Acta en blanco para los profesores que no usan el portal"><input type="checkbox" id="dManual" ${D.manual ? "checked" : ""}> Borrador para rellenar a mano</label>`;
   if (D.tipo !== "acta") opts += `<label class="f">Fecha del documento<input type="date" id="dFecha" value="${esc(D.fecha)}"></label>`;
   let html = "";
   try {
@@ -1459,6 +1468,7 @@ VIEWS_FN.docs.after = function() {
   on("dConv", (t) => D.conv = t.value);
   on("dTodasA", (t) => D.todasActas = t.checked);
   on("dSoloP", (t) => D.soloPres = t.checked);
+  on("dManual", (t) => D.manual = t.checked);
   on("dFecha", (t) => D.fecha = t.value);
 };
 function actaVaciaMotivo(y, a, conv) {
@@ -1485,7 +1495,7 @@ function buildDocs() {
   if (D.tipo === "expediente") return D.alumno ? docExpediente(D.alumno) : '<div class="empty">No hay alumnos.</div>';
   if (D.tipo === "acta") {
     const subs = D.todasActas ? DB.asignaturas.filter((a) => actaStudents(y, a.id, D.conv).length) : [asigById(D.asig)].filter(Boolean);
-    const out = subs.map((a) => docActa(y, a.id, D.conv, D.soloPres)).filter(Boolean).join("");
+    const out = subs.map((a) => D.manual ? docActaManual(y, a.id, D.conv) : docActa(y, a.id, D.conv, D.soloPres)).filter(Boolean).join("");
     return out || `<div class="empty">${actaVaciaMotivo(y, D.todasActas ? null : asigById(D.asig), D.conv)}</div>`;
   }
 }
@@ -1648,24 +1658,45 @@ function docActaRender(d) {
   const ap = pres.filter((x) => x.n.nota >= 5);
   const mh = pres.filter((x) => x.n.mh);
   return `<div class="sheet${d.borrador ? " borrador" : ""}">${docHead("Acta de calificaciones", "N.º " + (d.numero || "—"))}
-    <div class="d-title"><h1>Acta de calificaciones</h1><span class="tag">${c.nombre}</span>${d.borrador ? '<span class="tag" style="background:#B23B3B">Borrador · sin cerrar</span>' : ""}</div>
+    <div class="d-title"><h1>Acta de calificaciones</h1><span class="tag">${c.nombre}</span>${d.manual ? '<span class="tag" style="background:#B23B3B">Borrador para rellenar a mano</span>' : ""}${d.borrador ? '<span class="tag" style="background:#B23B3B">Borrador · sin cerrar</span>' : ""}</div>
     <div class="d-sub">Curso académico ${esc(d.anio)} · ${esc(DB.config.titulacion)}</div>
     <div class="d-card"><div class="w2"><span>Asignatura</span><b>${esc(a.nombre)}</b></div><div><span>Código</span><b>${esc(a.codigo)}</b></div><div><span>Créditos</span><b>${a.ects} ECTS</b></div>
       <div class="w2"><span>Profesor</span><b>${d.prof ? esc(d.prof) : "—"}</b></div><div><span>Curso del plan</span><b>${CURSON[a.curso]} · ${a.curso <= 2 ? "C. filosófico" : "C. teológico"}</b></div><div><span>Periodo</span><b>${SEMN[a.sem]}</b></div></div>
-    <div class="d-sum" style="grid-template-columns:repeat(5,1fr)"><div><span>Convocados</span><b>${rows.length}</b></div><div><span>Presentados</span><b>${pres.length}</b></div><div><span>No presentados</span><b>${rows.length - pres.length}</b></div><div><span>Aprobados</span><b>${ap.length}</b></div><div><span>Suspensos</span><b>${pres.length - ap.length}</b></div></div>
-    <table class="d"><thead><tr><th class="c" style="width:28px">N.º</th><th>Apellidos y nombre</th><th style="width:90px">Documento</th><th class="c" style="width:74px">Presentado</th><th class="c" style="width:46px">Nota</th><th class="c" style="width:110px">Calificación</th></tr></thead><tbody>
-    ${show.map((x, i) => {
+    <div class="d-sum${d.manual ? " manual" : ""}" style="grid-template-columns:repeat(5,1fr)"><div><span>Convocados</span><b>${rows.length}</b></div><div><span>Presentados</span><b>${d.manual ? "" : pres.length}</b></div><div><span>No presentados</span><b>${d.manual ? "" : rows.length - pres.length}</b></div><div><span>Aprobados</span><b>${d.manual ? "" : ap.length}</b></div><div><span>Suspensos</span><b>${d.manual ? "" : pres.length - ap.length}</b></div></div>
+    <table class="d${d.manual ? " manual" : ""}"><thead><tr><th class="c" style="width:28px">N.º</th><th>Apellidos y nombre</th><th style="width:90px">Documento</th><th class="c" style="width:${d.manual ? 96 : 74}px">Presentado</th><th class="c" style="width:46px">Nota</th><th class="c" style="width:110px">Calificación</th></tr></thead><tbody>
+    ${d.manual ? show.map((x, i) => `<tr><td class="c muted">${i + 1}</td><td><b style="font-weight:600">${esc(x.nombre)}</b></td><td style="font-size:8pt">${esc(x.doc)}</td>
+      <td class="c"><span class="ck"></span> Sí &nbsp; <span class="ck"></span> No</td><td class="c"><span class="box"></span></td><td></td></tr>`).join("") : show.map((x, i) => {
     const pr = x.n && x.n.estado === "C" && x.n.nota != null;
     return `<tr><td class="c muted">${i + 1}</td><td><b style="font-weight:600">${esc(x.nombre)}</b></td><td style="font-size:8pt">${esc(x.doc)}</td>
       <td class="c">${pr ? '<b style="color:var(--ok)">Sí</b>' : '<span class="muted">No</span>'}</td><td class="c num">${pr ? fmtN(x.n.nota) : ""}</td><td class="c">${pr ? gradePill({ estado: "C", nota: x.n.nota, mh: x.n.mh }) : '<span class="g NP">No presentado</span>'}</td></tr>`;
   }).join("")}
-    </tbody><tfoot><tr><td colspan="6">Cierra el acta con ${show.length} alumno(s)${d.soloPres ? " presentados" : ""}${mh.length ? ` · ${mh.length} matrícula(s) de honor` : ""}.</td></tr></tfoot></table>
+    </tbody><tfoot><tr><td colspan="6">${d.manual ? `Escriba la nota numérica de 0 a 10 y, en su caso, «MH» (Matrícula de Honor) en la columna de calificación. Entregue este borrador firmado en Secretaría${d.plazo ? " antes del " + fdate(d.plazo) : ""}; allí se pasará al acta oficial.` : `Cierra el acta con ${show.length} alumno(s)${d.soloPres ? " presentados" : ""}${mh.length ? ` · ${mh.length} matrícula(s) de honor` : ""}.`}</td></tr></tfoot></table>
     ${legend()}
     ${d.obs ? `<div class="d-diligencia"><b style="color:var(--navy)">Diligencias:</b> ${esc(d.obs)}</div>` : ""}
     ${d.nota ? `<p class="d-archnote">${esc(d.nota)}</p>` : ""}
     <div class="d-close"><p class="d-place">${placeDate(d.fecha)}</p>
     <div class="d-sign"><div><div class="role">El Profesor</div>${d.sello ? `<div class="stamp"><span class="k">Firmado electrónicamente</span><b>${esc(d.sello.firmante)}</b><span>${esc(dtES(d.sello.cuando))}</span></div>` : '<div class="space"></div>'}<div class="name">${esc(d.prof || "")}</div></div><div><div class="role">El Secretario</div><div class="space"></div><div class="name">${esc(DB.config.secretario)}</div></div><div><div class="role">V.º B.º El Director</div><div class="space"></div><div class="name">${esc(DB.config.director)}</div></div></div></div>
-    ${docFoot("Acta " + (d.numero || "") + " · " + a.codigo + " · " + c.corto)}</div>`;
+    ${docFoot((d.manual ? "Borrador · " : "") + "Acta " + (d.numero || "") + " · " + a.codigo + " · " + c.corto)}</div>`;
+}
+function docActaManual(y, asig, conv) {
+  const a = asigById(asig);
+  if (!a) return "";
+  const st = actaStudents(y, asig, conv);
+  if (!st.length) return "";
+  const meta = actaMeta(y, asig, conv, true);
+  save();
+  const p = profOf(y, asig);
+  return docActaRender({
+    anio: y,
+    conv,
+    asig: a,
+    prof: p ? profName(p) : "",
+    numero: meta.numero,
+    fecha: "",
+    manual: true,
+    plazo: plazoDe(y, conv),
+    rows: st.map((x) => ({ nombre: sortName(x.al), doc: x.al.doc, n: null }))
+  });
 }
 VIEWS_FN.prof = function() {
   const y = UI.anio;
@@ -2057,6 +2088,145 @@ function reopenActa(k) {
   rerender();
   toast("Acta reabierta para el profesor.");
 }
+const PAGO_DEF = { precio: 15, pct: 10, cv: false };
+function PG() {
+  DB.config.pago = Object.assign({}, PAGO_DEF, DB.config.pago || {});
+  return DB.config.pago;
+}
+function eur(n) {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const [e, d] = Math.abs(v).toFixed(2).split(".");
+  return (v < 0 ? "−" : "") + e.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + d + " €";
+}
+function cred(n) {
+  return Number(n || 0).toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+function pagoAlumno(alId, y) {
+  const g = PG();
+  const mats = DB.matriculas.filter((m) => m.alumno === alId && m.anio === y);
+  const cuenta = mats.filter((m) => g.cv || m.tipo !== "CV");
+  const porCurso = [0, 0, 0, 0, 0, 0];
+  const asigs = [];
+  mats.forEach((m) => {
+    const a = asigById(m.asig);
+    if (!a) return;
+    const inc = g.cv || m.tipo !== "CV";
+    if (inc) porCurso[a.curso] += Number(a.ects) || 0;
+    asigs.push({ a, cv: m.tipo === "CV", inc });
+  });
+  const total = porCurso.reduce((s, x) => s + x, 0);
+  const importe = total * Number(g.precio || 0);
+  const fac = importe * Number(g.pct || 0) / 100;
+  asigs.sort((x, z) => x.a.curso - z.a.curso || String(x.a.codigo).localeCompare(String(z.a.codigo), "es", { numeric: true }));
+  return { porCurso, total, importe, fac, asigs, n: cuenta.length };
+}
+function pagoLista(y) {
+  const ids = [...new Set(DB.matriculas.filter((m) => m.anio === y).map((m) => m.alumno))].map(alumById).filter(Boolean).sort((a, b) => sortName(a).localeCompare(sortName(b), "es"));
+  return ids.map((al) => Object.assign({ al }, pagoAlumno(al.id, y)));
+}
+function docConstancia(alId, y, fecha) {
+  const al = alumById(alId);
+  if (!al) return "";
+  const r = pagoAlumno(alId, y);
+  const g = PG();
+  const c = DB.config;
+  const cursos = [1, 2, 3, 4, 5].filter((k) => r.asigs.some((x) => x.a.curso === k));
+  return `<div class="sheet">${docHead("Constancia de créditos", "Curso " + y)}
+   <div class="d-title"><h1>Constancia de créditos matriculados</h1><span class="tag">Curso ${esc(y)}</span></div>
+   <div class="d-sub">${esc(c.titulacion || "")}</div>
+   <div class="d-card"><div class="w2"><span>Alumno</span><b>${esc(sortName(al))}</b></div><div><span>Documento</span><b>${esc(al.doc || "—")}</b></div><div><span>Curso académico</span><b>${esc(y)}</b></div></div>
+   <p class="d-stamp" style="margin:4px 0 12px">${esc(c.secretario)}, Secretario del ${esc(c.centro)}, centro afiliado a la Facultad de Teología «San Isidoro» de Sevilla, <b>hace constar</b> que el alumno arriba indicado está matriculado en el curso académico ${esc(y)} de las asignaturas que se relacionan, con un total de <b>${cred(r.total)} créditos ECTS</b>.</p>
+   <table class="d${r.asigs.length > 9 ? " compact" : ""}"><thead><tr><th style="width:44px">Código</th><th>Asignatura</th><th style="width:96px">Periodo</th><th class="r" style="width:60px">Créditos</th></tr></thead><tbody>
+   ${cursos.map((k) => `<tr class="grp"><td colspan="3"><b>${CURSON[k]} curso</b></td><td class="r"><b>${cred(r.porCurso[k])}</b></td></tr>` + r.asigs.filter((x) => x.a.curso === k).map((x) => `<tr><td>${esc(x.a.codigo)}</td><td>${esc(x.a.nombre)}${x.cv ? ' <span class="muted" style="font-size:7.6pt">(convalidada' + (x.inc ? "" : ", no computa") + ")</span>" : ""}</td><td style="font-size:8pt">${SEMN[x.a.sem]}</td><td class="r num"${x.inc ? "" : ' style="color:var(--muted);text-decoration:line-through"'}>${cred(x.a.ects)}</td></tr>`).join("")).join("")}
+   </tbody><tfoot><tr><td colspan="3">Total de créditos ECTS matriculados</td><td class="r"><b>${cred(r.total)}</b></td></tr></tfoot></table>
+   <div class="d-sum${r.asigs.length > 9 ? " compact" : ""}" style="grid-template-columns:repeat(4,1fr)"><div><span>Créditos</span><b>${cred(r.total)}</b></div><div><span>Precio por crédito</span><b>${eur(g.precio)}</b></div><div><span>Importe de la matrícula</span><b>${eur(r.importe)}</b></div><div><span>Corresponde a la Facultad (${cred(g.pct)} %)</span><b>${eur(r.fac)}</b></div></div>
+   <div class="d-close"><p class="d-place">${placeDate(fecha)}</p>
+   <div class="d-sign"><div><div class="role">El Secretario</div><div class="space"></div><div class="name">${esc(c.secretario)}</div></div><div><div class="seal">Sello del centro</div></div><div><div class="role">V.º B.º El Director</div><div class="space"></div><div class="name">${esc(c.director)}</div></div></div></div>
+   ${docFoot("Constancia de créditos · " + sortName(al))}</div>`;
+}
+function docPagoGeneral(y, fecha) {
+  const L = pagoLista(y);
+  const g = PG();
+  const c = DB.config;
+  const T = L.reduce((s, r) => {
+    r.porCurso.forEach((v, i) => s.pc[i] += v);
+    s.t += r.total;
+    s.i += r.importe;
+    s.f += r.fac;
+    return s;
+  }, { pc: [0, 0, 0, 0, 0, 0], t: 0, i: 0, f: 0 });
+  return `<div class="sheet">${docHead("Liquidación a la Facultad", "Curso " + y)}
+   <div class="d-title"><h1>Créditos matriculados y liquidación a la Facultad</h1><span class="tag">Curso ${esc(y)}</span></div>
+   <div class="d-sub">${esc(c.centro)} · Facultad de Teología «San Isidoro» de Sevilla</div>
+   <div class="d-sum" style="grid-template-columns:repeat(4,1fr)"><div><span>Alumnos</span><b>${L.length}</b></div><div><span>Créditos ECTS</span><b>${cred(T.t)}</b></div><div><span>Recaudado (${eur(g.precio)}/crédito)</span><b>${eur(T.i)}</b></div><div><span>A abonar a la Facultad (${cred(g.pct)} %)</span><b>${eur(T.f)}</b></div></div>
+   <table class="d" style="font-size:8pt"><thead><tr><th class="c" style="width:22px">N.º</th><th>Apellidos y nombre</th><th style="width:70px">Documento</th>${[1, 2, 3, 4, 5].map((k) => `<th class="r" style="width:30px">${CURSON[k]}</th>`).join("")}<th class="r" style="width:40px">Total</th><th class="r" style="width:66px">Importe</th><th class="r" style="width:62px">Facultad</th></tr></thead><tbody>
+   ${L.map((r, i) => `<tr><td class="c muted">${i + 1}</td><td><b style="font-weight:600">${esc(sortName(r.al))}</b></td><td style="font-size:7.6pt">${esc(r.al.doc || "")}</td>${[1, 2, 3, 4, 5].map((k) => `<td class="r num">${r.porCurso[k] ? cred(r.porCurso[k]) : '<span class="muted">·</span>'}</td>`).join("")}<td class="r num"><b>${cred(r.total)}</b></td><td class="r num">${eur(r.importe)}</td><td class="r num">${eur(r.fac)}</td></tr>`).join("")}
+   </tbody><tfoot><tr><td colspan="3">Totales</td>${[1, 2, 3, 4, 5].map((k) => `<td class="r">${cred(T.pc[k])}</td>`).join("")}<td class="r"><b>${cred(T.t)}</b></td><td class="r"><b>${eur(T.i)}</b></td><td class="r"><b>${eur(T.f)}</b></td></tr></tfoot></table>
+   <p class="d-stamp">${esc(c.secretario)}, Secretario del ${esc(c.centro)}, <b>hace constar</b> que en el curso académico ${esc(y)} se han matriculado en este centro ${L.length} alumno(s) con un total de ${cred(T.t)} créditos ECTS, por los que se ha recaudado ${eur(T.i)} (${eur(g.precio)} por crédito)${g.cv ? "" : ", sin computar las asignaturas convalidadas"}, y que corresponde abonar a la Facultad de Teología «San Isidoro» el ${cred(g.pct)} % de lo recaudado: <b>${eur(T.f)}</b>.</p>
+   <div class="d-close"><p class="d-place">${placeDate(fecha)}</p>
+   <div class="d-sign"><div><div class="role">El Secretario</div><div class="space"></div><div class="name">${esc(c.secretario)}</div></div><div><div class="seal">Sello del centro</div></div><div><div class="role">V.º B.º El Director</div><div class="space"></div><div class="name">${esc(c.director)}</div></div></div></div>
+   ${docFoot("Liquidación a la Facultad · " + y)}</div>`;
+}
+VIEWS_FN.pago = function() {
+  const y = UI.anio;
+  const g = PG();
+  const L = pagoLista(y);
+  const T = L.reduce((s, r) => {
+    s.t += r.total;
+    s.i += r.importe;
+    s.f += r.fac;
+    return s;
+  }, { t: 0, i: 0, f: 0 });
+  return `<div class="ph"><div><h1>Gestión Pago Facultad</h1><p>Créditos matriculados por cada alumno en el curso ${esc(y)}, lo recaudado y lo que corresponde abonar a la Facultad de Teología San Isidoro.</p></div>
+   <div class="row" style="flex-wrap:nowrap"><button class="btn" id="pgAll" ${L.length ? "" : "disabled"}>Todas las constancias (${L.length})</button><button class="btn pri" id="pgGen" ${L.length ? "" : "disabled"}>Documento general</button></div></div>
+   <div class="card" style="margin-bottom:16px"><div class="row" style="align-items:flex-end">
+    <label class="f" style="width:150px">Precio por crédito (€)<input type="number" min="0" step="0.01" id="pgPrecio" value="${esc(g.precio)}"></label>
+    <label class="f" style="width:170px">% para la Facultad<input type="number" min="0" max="100" step="0.1" id="pgPct" value="${esc(g.pct)}"></label>
+    <label class="row small" style="gap:6px;margin-bottom:10px"><input type="checkbox" id="pgCv" ${g.cv ? "checked" : ""}> Cobrar también las asignaturas convalidadas</label>
+    <span class="sp"></span><label class="f" style="width:170px">Fecha de los documentos<input type="date" id="pgFecha" value="${esc(UI.pagoFecha)}"></label></div></div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px">
+    <div class="card stat"><div class="n">${L.length}</div><div class="l">Alumnos matriculados</div></div>
+    <div class="card stat"><div class="n">${cred(T.t)}</div><div class="l">Créditos ECTS</div></div>
+    <div class="card stat"><div class="n" style="font-size:26px">${eur(T.i)}</div><div class="l">Recaudado</div></div>
+    <div class="card stat"><div class="n" style="font-size:26px">${eur(T.f)}</div><div class="l">A abonar a la Facultad (${cred(g.pct)} %)</div></div></div>
+   <div class="card">${L.length ? `<table class="t"><thead><tr><th>Alumno</th>${[1, 2, 3, 4, 5].map((k) => `<th class="r">${CURSON[k]}</th>`).join("")}<th class="r">Total ECTS</th><th class="r">Importe</th><th class="r">Facultad</th><th></th></tr></thead><tbody>
+    ${L.map((r) => `<tr><td><b>${esc(sortName(r.al))}</b><div class="small muted">${esc(r.al.doc || "")}</div></td>${[1, 2, 3, 4, 5].map((k) => `<td class="r">${r.porCurso[k] ? cred(r.porCurso[k]) : '<span class="muted">·</span>'}</td>`).join("")}<td class="r"><b>${cred(r.total)}</b></td><td class="r">${eur(r.importe)}</td><td class="r">${eur(r.fac)}</td><td class="r"><button class="btn sm" data-pgal="${r.al.id}">Constancia</button></td></tr>`).join("")}
+    </tbody><tfoot><tr><td><b>Totales</b></td><td colspan="5"></td><td class="r"><b>${cred(T.t)}</b></td><td class="r"><b>${eur(T.i)}</b></td><td class="r"><b>${eur(T.f)}</b></td><td></td></tr></tfoot></table>` : `<div class="empty">No hay alumnos matriculados en ${esc(y)}. La matrícula se hace en <b>Alumnos y matrícula</b>.</div>`}
+    <p class="small muted" style="margin:12px 0 0">Los créditos se cuentan por el curso del plan de estudios al que pertenece cada asignatura matriculada en ${esc(y)}. ${g.cv ? "Las asignaturas convalidadas también se cobran." : "Las asignaturas convalidadas aparecen en la constancia, pero no se cobran."} Usa el selector de curso de la barra lateral para ver otro año.</p></div>`;
+};
+VIEWS_FN.pago.after = function() {
+  const y = UI.anio;
+  const g = PG();
+  const num = (id, k) => {
+    const e = $(id);
+    e.onchange = () => {
+      const v = parseFloat(String(e.value).replace(",", "."));
+      g[k] = isFinite(v) && v >= 0 ? v : PAGO_DEF[k];
+      save();
+      rerender();
+    };
+  };
+  num("#pgPrecio", "precio");
+  num("#pgPct", "pct");
+  $("#pgCv").onchange = (e) => {
+    g.cv = e.target.checked;
+    save();
+    rerender();
+  };
+  $("#pgFecha").onchange = (e) => {
+    UI.pagoFecha = e.target.value;
+  };
+  const open = (html, lbl) => {
+    const m = showModal(html, `<button class="btn pri" data-print>${lbl}</button>`);
+    m.querySelector("[data-print]").onclick = printModal;
+  };
+  document.querySelectorAll("[data-pgal]").forEach((b) => b.onclick = () => open(docConstancia(b.dataset.pgal, y, UI.pagoFecha), "Imprimir / Guardar PDF"));
+  $("#pgGen").onclick = () => open(docPagoGeneral(y, UI.pagoFecha), "Imprimir / Guardar PDF");
+  $("#pgAll").onclick = () => {
+    const L = pagoLista(y);
+    open(L.map((r) => docConstancia(r.al.id, y, UI.pagoFecha)).join(""), `Imprimir ${L.length} constancia(s)`);
+  };
+};
 function firmanteLimpio(s) {
   return String(s || "").replace(/\s*[-–]\s*(NIF:?\s*)?[0-9XYZ]\d{7}[A-Z]\s*$/i, "").trim();
 }
@@ -2262,7 +2432,7 @@ VIEWS_FN.archivo = function() {
   }).length;
   const plazo = g === "s1" ? pl.s1 : g === "s2" ? pl.s2 : "";
   return `<div class="ph"><div><h1>Archivo de actas</h1><p>Actas cerradas por el profesorado (o en Secretaría) del curso ${esc(y)}, guardadas tal como se cerraron y listas para imprimir y llevar al claustro.</p></div>
-   <div class="row" style="flex-wrap:nowrap"><button class="btn" id="arRel">Imprimir relación</button><button class="btn pri" id="arAll" ${nC ? "" : "disabled"}>Imprimir todas las cerradas (${nC})</button></div></div>
+   <div class="row" style="flex-wrap:nowrap"><button class="btn" id="arBor" ${nC < list.length ? "" : "disabled"} title="Actas en blanco de las que siguen sin cerrar, para los profesores que no usan el portal">Borradores sin cerrar (${list.length - nC})</button><button class="btn" id="arRel">Imprimir relación</button><button class="btn pri" id="arAll" ${nC ? "" : "disabled"}>Imprimir todas las cerradas (${nC})</button></div></div>
    <div class="card" style="margin-bottom:16px"><div class="row"><div class="seg" id="arSeg">${Object.entries(ARCH_G).map(([k, v]) => `<button data-g="${k}" class="${g === k ? "on" : ""}">${v.t}</button>`).join("")}</div>
     <span class="small muted" style="margin-left:6px">${esc(G.sub)}${plazo ? ` · plazo del profesorado: <b>${fdate(plazo)}</b>` : ""}</span><span class="sp"></span>
     ${nPdf ? `<button class="btn sm" id="arZip">Descargar los PDF firmados (${nPdf})</button>` : ""}</div></div>
@@ -2283,7 +2453,7 @@ VIEWS_FN.archivo = function() {
        <td class="small">${e.cerrada ? (s && s.cerradaEn ? dtES(s.cerradaEn) : "—") + `<div class="muted">${s && s.por === "profesor" ? "por el profesor" : "en Secretaría"}</div>` : '<span class="muted">—</span>'}</td>
        <td>${e.pill}${f && f.firmante && f.firma ? `<div class="small muted" style="margin-top:2px">${esc(firmanteLimpio(f.firmante))}</div>` : ""}</td>
        <td class="c">${e.cerrada && e.firma !== "digital" ? `<input type="checkbox" data-papel="${esc(x.k)}" ${m.papel ? "checked" : ""} title="Original firmado a mano recibido">` : ""}</td>
-       <td class="r" style="white-space:nowrap">${e.cerrada ? `<button class="btn sm" data-arver="${esc(x.k)}">Ver</button>` : ""}${f && e.cerrada ? ` <button class="btn sm ghost" data-dlsig="${esc(x.k)}" title="Descargar el PDF subido por el profesor">PDF</button>` : ""}</td></tr>`;
+       <td class="r" style="white-space:nowrap">${e.cerrada ? `<button class="btn sm" data-arver="${esc(x.k)}">Ver</button>` : `<button class="btn sm ghost" data-arbor="${esc(x.k)}" title="Acta en blanco para rellenar a mano">Borrador</button>`}${f && e.cerrada ? ` <button class="btn sm ghost" data-dlsig="${esc(x.k)}" title="Descargar el PDF subido por el profesor">PDF</button>` : ""}</td></tr>`;
   }).join("")}
     </tbody></table>` : `<div class="empty">No hay actas de ${esc(G.sub.toLowerCase())} en ${esc(y)}.</div>`}
     <p class="small muted" style="margin:12px 0 0">Cuando un profesor cierra un acta en el portal, se recoge aquí automáticamente al abrir esta aplicación y queda guardada tal como la cerró, aunque después cambien los datos de los alumnos. Todas se imprimen igual: las firmadas digitalmente llevan un sello con el nombre del firmante y las demás, el espacio para la firma manuscrita. Marca «Papel» cuando recibas el original firmado a mano.</p></div>`;
@@ -2301,6 +2471,11 @@ VIEWS_FN.archivo.after = function() {
     save();
     rerender();
   });
+  document.querySelectorAll("[data-arbor]").forEach((b) => b.onclick = () => {
+    const [yy, aa, cc] = b.dataset.arbor.split("|");
+    const m = showModal(docActaManual(yy, aa, cc), `<button class="btn pri" data-print>Imprimir borrador</button>`);
+    m.querySelector("[data-print]").onclick = printModal;
+  });
   document.querySelectorAll("[data-arver]").forEach((b) => b.onclick = () => {
     const m = showModal(archDoc(b.dataset.arver), `<button class="btn pri" data-print>Imprimir / Guardar PDF</button>`);
     m.querySelector("[data-print]").onclick = printModal;
@@ -2308,6 +2483,12 @@ VIEWS_FN.archivo.after = function() {
   document.querySelectorAll("[data-dlsig]").forEach((b) => b.onclick = () => downloadSigned(b.dataset.dlsig));
   const G = ARCH_G[UI.arch.g];
   const list = () => actasCurso(y).filter((x) => G.convs.includes(x.conv));
+  $("#arBor").onclick = () => {
+    const l = list().filter((x) => !(DB.actas[x.k] || {}).cerrada);
+    if (!l.length) return;
+    const m = showModal(l.map((x) => docActaManual(y, x.a.id, x.conv)).join(""), `<button class="btn pri" data-print>Imprimir ${l.length} borrador(es)</button>`);
+    m.querySelector("[data-print]").onclick = printModal;
+  };
   $("#arRel").onclick = () => {
     const m = showModal(archRelacion(y, UI.arch.g, list()), `<button class="btn pri" data-print>Imprimir relación</button>`);
     m.querySelector("[data-print]").onclick = printModal;
